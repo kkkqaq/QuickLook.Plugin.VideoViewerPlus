@@ -100,7 +100,6 @@ public partial class ViewerPanel : UserControl, IDisposable, INotifyPropertyChan
         buttonZoomOut.ToolTip = TranslationHelper.Get("BTN_ZoomOut", translationFile, failsafe: "Zoom Out");
         buttonResetView.ToolTip = TranslationHelper.Get("BTN_ResetView", translationFile, failsafe: "Reset Zoom / Pan / Rotation");
         buttonFitWindow.ToolTip = TranslationHelper.Get("BTN_FitWindow", translationFile, failsafe: "Fit Window (H)");
-        buttonFullscreen.ToolTip = TranslationHelper.Get("BTN_Fullscreen", translationFile, failsafe: "Fullscreen (F)");
         buttonHelp.ToolTip = TranslationHelper.Get("BTN_Help", translationFile, failsafe: "Shortcuts (? / F1)");
 
         buttonPlayPause.Click += TogglePlayPause;
@@ -183,6 +182,8 @@ public partial class ViewerPanel : UserControl, IDisposable, INotifyPropertyChan
 
     public void Dispose()
     {
+        DetachHostKeyboard();
+
         // old plugin use an int-typed "Volume" config key ranged from 0 to 100. Let's use a new one here.
         SettingHelper.Set("VolumeDouble", LinearVolume, "QuickLook.Plugin.VideoViewer");
         SettingHelper.Set("ShouldLoop", ShouldLoop, "QuickLook.Plugin.VideoViewer");
@@ -231,6 +232,14 @@ public partial class ViewerPanel : UserControl, IDisposable, INotifyPropertyChan
             return;
 
         HasVideo = mediaElement.HasVideo;
+        if (HasVideo)
+        {
+            // 打开后按当前朝向铺满，避免元数据旋转后留黑边
+            Dispatcher.BeginInvoke(new Action(ApplyCoverFillZoom), DispatcherPriority.Loaded);
+        }
+
+        // 窗口此时一定已就绪，再挂快捷键（Loaded 时有时 GetWindow 仍为 null）
+        AttachHostKeyboard();
 
         _context.IsBusy = false;
     }

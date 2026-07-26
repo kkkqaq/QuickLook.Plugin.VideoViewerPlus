@@ -4,18 +4,19 @@
 
 ### Features
 - 90° four-way rotation (buttons + `R` / `Shift+R`)
-- Zoom 25%–400% with mouse-centered wheel zoom
+- Zoom 25%–400% around **viewport center** (mouse wheel / `+/-`)
 - Pan when zoomed (drag)
-- Reset zoom/pan (double-click / `0` / button)
-- Fit preview window to current orientation (`H` / button / `Ctrl+double-click` / `Shift+0`)
-- Auto fit window after rotation
-- Fullscreen (`F` / `F11` / button)
-- Shortcuts overlay (`?` / `F1`)
-- Decode failure UI: disable plugin and fall back to built-in VideoViewer
-- Microsoft Store QuickLook (x86) LAV path resolution (host LAV preferred)
+- Reset / cover-fill for current orientation (double-click / `0`)
+- After rotate: **window aspect switches** (landscape ↔ portrait) **and** cover-fill
+- Fit window ratio (`H` / button / `Ctrl+double-click` / `Shift+0`)
+- Fullscreen via **`F`** only (no extra toolbar button; F11 remains host hook)
+- Shortcuts sheet (`?` / `F1`) — dark floating panel
+- Decode failure: disable plugin and fall back to built-in VideoViewer
+- Store QuickLook (x86): prefer host VideoViewer LAV path
 
 ### Packaging
-- `.qlplugin` install package
+- **full** `.qlplugin` (bundled LAV, ~34MB)
+- **slim** `.qlplugin` (no LAV, ~10MB, for Store/official install)
 - `build.ps1` / `pack-release.ps1` / `clean-reinstall.ps1`
 
 ### Based on

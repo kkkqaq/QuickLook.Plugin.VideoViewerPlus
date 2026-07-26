@@ -29,17 +29,10 @@
               MouseLeftButtonUp="VideoViewport_MouseLeftButtonUp"
               MouseMove="VideoViewport_MouseMove"
               MouseLeave="VideoViewport_MouseLeave">
-            <Grid x:Name="videoTransformHost" RenderTransformOrigin="0.5,0.5">
+            <!-- 使用单一 MatrixTransform，避免 Origin+TransformGroup 导致缩放锚点漂移 -->
+            <Grid x:Name="videoTransformHost">
                 <Grid.RenderTransform>
-                    <TransformGroup>
-                        <ScaleTransform x:Name="videoScale"
-                                        ScaleX="1"
-                                        ScaleY="1" />
-                        <RotateTransform x:Name="videoRotate" Angle="0" />
-                        <TranslateTransform x:Name="videoTranslate"
-                                           X="0"
-                                           Y="0" />
-                    </TransformGroup>
+                    <MatrixTransform x:Name="videoMatrixTransform" />
                 </Grid.RenderTransform>
                 <mediakit:MediaUriElement x:Name="mediaElement" />
             </Grid>
@@ -271,7 +264,7 @@
                            Foreground="{DynamicResource CaptionButtonIconForeground}"
                            Text="{Binding ZoomPercentText, ElementName=viewerPanel}"
                            TextAlignment="Center"
-                           ToolTip="Current Zoom (mouse wheel)"
+                           ToolTip="Zoom (wheel, center)"
                            Visibility="{Binding HasVideo, ElementName=viewerPanel, Converter={StaticResource BooleanToVisibilityConverter}}" />
                 <Button x:Name="buttonZoomIn"
                         DockPanel.Dock="Left"
@@ -290,12 +283,6 @@
                         Content="&#xE9A6;"
                         Style="{StaticResource ControlButtonStyle}"
                         ToolTip="Fit Window (H)"
-                        Visibility="{Binding HasVideo, ElementName=viewerPanel, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                <Button x:Name="buttonFullscreen"
-                        DockPanel.Dock="Left"
-                        Content="&#xE92D;"
-                        Style="{StaticResource ControlButtonStyle}"
-                        ToolTip="Fullscreen (F)"
                         Visibility="{Binding HasVideo, ElementName=viewerPanel, Converter={StaticResource BooleanToVisibilityConverter}}" />
                 <Button x:Name="buttonHelp"
                         DockPanel.Dock="Left"
@@ -367,34 +354,126 @@
             </Grid>
         </Grid>
 
-        <!-- 快捷键说明：? / F1 切换，点击遮罩关闭 -->
+        <!-- 快捷键面板：克制的深色浮层（圆角、轻阴影、左右对齐），避免廉价硬边卡片 -->
         <Grid x:Name="helpOverlay"
-              Background="#CC000000"
+              Background="#66000000"
               Visibility="Collapsed">
-            <Border MaxWidth="420"
-                    Margin="24"
-                    Padding="20"
+            <Border x:Name="helpCard"
+                    Width="340"
+                    Margin="28"
+                    Padding="0"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
-                    Background="#EE1E1E1E"
-                    BorderBrush="#55FFFFFF"
-                    BorderThickness="1">
-                <StackPanel>
-                    <TextBlock Margin="0,0,0,12"
-                               FontSize="16"
-                               FontWeight="SemiBold"
-                               Foreground="White"
-                               Text="快捷键" />
-                    <TextBlock FontFamily="Consolas, Cascadia Mono, monospace"
-                               FontSize="12"
-                               Foreground="#FFEEEEEE"
-                               LineHeight="20"
-                               Text="滚轮          缩放（以指针为中心）&#x0a;Ctrl+滚轮      音量&#x0a;双击画面        重置缩放/平移&#x0a;Ctrl+双击      适配预览窗口&#x0a;R / Shift+R    右/左旋转 90°&#x0a;H / 适配按钮    适配预览窗口&#x0a;F / F11        全屏&#x0a;0              重置缩放/平移&#x0a;Shift+0        适配窗口&#x0a;+/-            缩放&#x0a;? / F1         本面板&#x0a;Esc            关闭提示 / 退出全屏&#x0a;&#x0a;旋转后会自动按画面比例调整窗口大小。" />
-                    <TextBlock Margin="0,12,0,0"
-                               FontSize="11"
-                               Foreground="#FFAAAAAA"
-                               Text="点击任意处关闭" />
-                </StackPanel>
+                    Background="#E628282C"
+                    BorderBrush="#22FFFFFF"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    SnapsToDevicePixels="True">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="28"
+                                      Direction="270"
+                                      Opacity="0.45"
+                                      ShadowDepth="8"
+                                      Color="#000000" />
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <!-- 顶栏 -->
+                    <Grid Grid.Row="0" Height="48" Margin="4,4,4,0">
+                        <TextBlock Margin="16,0,40,0"
+                                   VerticalAlignment="Center"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="#F2FFFFFF"
+                                   Text="快捷键" />
+                        <Button x:Name="buttonHelpClose"
+                                Width="30"
+                                Height="30"
+                                Margin="0,0,10,0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                ToolTip="关闭">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="bg"
+                                            Background="Transparent"
+                                            CornerRadius="15">
+                                        <TextBlock HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"
+                                                   FontFamily="Segoe MDL2 Assets"
+                                                   FontSize="11"
+                                                   Foreground="#B3FFFFFF"
+                                                   Text="&#xE711;" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="bg" Property="Background" Value="#22FFFFFF" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </Grid>
+                    <!-- 列表：左说明、右按键（偏系统设置列表节奏） -->
+                    <StackPanel Grid.Row="1" Margin="20,4,20,18">
+                        <StackPanel.Resources>
+                            <Style x:Key="HelpRow" TargetType="Grid">
+                                <Setter Property="Margin" Value="0,0,0,0" />
+                                <Setter Property="Height" Value="32" />
+                            </Style>
+                            <Style x:Key="HelpLabel" TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="FontSize" Value="13" />
+                                <Setter Property="Foreground" Value="#E6FFFFFF" />
+                            </Style>
+                            <Style x:Key="HelpKey" TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="HorizontalAlignment" Value="Right" />
+                                <Setter Property="FontSize" Value="12" />
+                                <Setter Property="Foreground" Value="#99FFFFFF" />
+                            </Style>
+                        </StackPanel.Resources>
+
+                        <Grid Style="{StaticResource HelpRow}">
+                            <TextBlock Style="{StaticResource HelpLabel}" Text="缩放" />
+                            <TextBlock Style="{StaticResource HelpKey}" Text="滚轮 · 画面中心" />
+                        </Grid>
+                        <Grid Style="{StaticResource HelpRow}">
+                            <TextBlock Style="{StaticResource HelpLabel}" Text="音量" />
+                            <TextBlock Style="{StaticResource HelpKey}" Text="⌃ 滚轮" />
+                        </Grid>
+                        <Grid Style="{StaticResource HelpRow}">
+                            <TextBlock Style="{StaticResource HelpLabel}" Text="重置缩放" />
+                            <TextBlock Style="{StaticResource HelpKey}" Text="双击 · 0" />
+                        </Grid>
+                        <Grid Style="{StaticResource HelpRow}">
+                            <TextBlock Style="{StaticResource HelpLabel}" Text="旋转 90°" />
+                            <TextBlock Style="{StaticResource HelpKey}" Text="R · ⇧R" />
+                        </Grid>
+                        <Grid Style="{StaticResource HelpRow}">
+                            <TextBlock Style="{StaticResource HelpLabel}" Text="铺满当前窗口" />
+                            <TextBlock Style="{StaticResource HelpKey}" Text="旋转后自动" />
+                        </Grid>
+                        <Grid Style="{StaticResource HelpRow}">
+                            <TextBlock Style="{StaticResource HelpLabel}" Text="适配窗口比例" />
+                            <TextBlock Style="{StaticResource HelpKey}" Text="H · ⌃双击" />
+                        </Grid>
+                        <Grid Style="{StaticResource HelpRow}">
+                            <TextBlock Style="{StaticResource HelpLabel}" Text="全屏" />
+                            <TextBlock Style="{StaticResource HelpKey}" Text="F" />
+                        </Grid>
+                        <Grid Style="{StaticResource HelpRow}">
+                            <TextBlock Style="{StaticResource HelpLabel}" Text="关闭面板" />
+                            <TextBlock Style="{StaticResource HelpKey}" Text="Esc · 点外侧" />
+                        </Grid>
+                    </StackPanel>
+                </Grid>
             </Border>
         </Grid>
     </Grid>
