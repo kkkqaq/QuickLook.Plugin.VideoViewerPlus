@@ -1,0 +1,28 @@
+## Build
+dist/
+bin/
+obj/
+Build/
+**/[Bb]in/
+**/[Oo]bj/
+*.user
+*.suo
+*.ncrunch*
+.vs/
+
+## Local upstream clone (do not publish full QuickLook tree)
+_ref/
+
+## OS / IDE
+Thumbs.db
+Desktop.ini
+.idea/
+*.swp
+
+## NuGet
+*.nupkg
+packages/
+project.lock.json
+
+## Logs
+*.log

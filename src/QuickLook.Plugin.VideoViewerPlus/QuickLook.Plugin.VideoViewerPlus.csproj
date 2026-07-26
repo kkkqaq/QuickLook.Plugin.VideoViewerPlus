@@ -1,0 +1,196 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.WindowsDesktop">
+    <PropertyGroup>
+        <OutputType>Library</OutputType>
+        <TargetFramework>net462</TargetFramework>
+        <!-- 命名空间保持与上游 VideoViewer 一致，减少分叉改动面 -->
+        <RootNamespace>QuickLook.Plugin.VideoViewer</RootNamespace>
+        <!-- 程序集名区分，避免覆盖内置 VideoViewer 同名 DLL 时冲突 -->
+        <AssemblyName>QuickLook.Plugin.VideoViewerPlus</AssemblyName>
+        <FileAlignment>512</FileAlignment>
+        <UseWPF>true</UseWPF>
+        <UseWindowsForms>true</UseWindowsForms>
+        <LangVersion>latest</LangVersion>
+        <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+        <ProjectGuid>{B7E2C4A1-9F30-4D8E-A2B1-1E6D0C8F4A55}</ProjectGuid>
+        <ProjectTypeGuids>{60dc8134-eba5-43b8-bcc9-bb4bc16c2548};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+        <PlatformTarget>AnyCPU</PlatformTarget>
+        <Platforms>AnyCPU;x64;ARM64</Platforms>
+        <NuGetPackageRoot Condition="'$(NuGetPackageRoot)' == ''">$(UserProfile)\.nuget\packages\</NuGetPackageRoot>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+        <DebugSymbols>true</DebugSymbols>
+        <OutputPath>..\..\dist\Debug\QuickLook.Plugin.VideoViewerPlus\</OutputPath>
+        <DefineConstants>DEBUG;TRACE</DefineConstants>
+        <DebugType>full</DebugType>
+        <PlatformTarget>AnyCPU</PlatformTarget>
+        <ErrorReport>prompt</ErrorReport>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">
+        <DebugSymbols>true</DebugSymbols>
+        <OutputPath>..\..\dist\Debug\QuickLook.Plugin.VideoViewerPlus\</OutputPath>
+        <DefineConstants>DEBUG;TRACE</DefineConstants>
+        <DebugType>full</DebugType>
+        <PlatformTarget>AnyCPU</PlatformTarget>
+        <ErrorReport>prompt</ErrorReport>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+        <OutputPath>..\..\dist\Release\QuickLook.Plugin.VideoViewerPlus\</OutputPath>
+        <DefineConstants>TRACE</DefineConstants>
+        <Optimize>true</Optimize>
+        <DebugType>pdbonly</DebugType>
+        <PlatformTarget>AnyCPU</PlatformTarget>
+        <ErrorReport>prompt</ErrorReport>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">
+        <OutputPath>..\..\dist\Release\QuickLook.Plugin.VideoViewerPlus\</OutputPath>
+        <DefineConstants>TRACE</DefineConstants>
+        <Optimize>true</Optimize>
+        <DebugType>pdbonly</DebugType>
+        <PlatformTarget>AnyCPU</PlatformTarget>
+        <ErrorReport>prompt</ErrorReport>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="QuickLook.LAVFilters" Version="0.81.0" />
+        <PackageReference Include="QuickLook.WPFMediaKit" Version="2.3.4" />
+        <PackageReference Include="QuickLook.MediaInfo" Version="26.1.0-rc1" />
+        <PackageReference Include="QuickLook.MediaInfo.Native.win-x64" Version="26.1.0-rc1" />
+        <PackageReference Include="QuickLook.MediaInfo.Native.win-x86" Version="26.1.0-rc1" />
+        <PackageReference Include="System.Memory" Version="4.6.3" />
+        <Reference Include="WindowsBase" />
+        <Reference Include="DirectShowLib-2005, Version=2.1.0.26626, Culture=neutral, PublicKeyToken=67e7b740cdfc2d3f, processorArchitecture=MSIL">
+            <SpecificVersion>False</SpecificVersion>
+        </Reference>
+        <PackageReference Include="UTF.Unknown" Version="2.6.0" />
+        <PackageReference Include="Melanchall.DryWetMidi" Version="8.0.3" />
+        <PackageReference Include="TagLibSharp" Version="2.3.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\_ref\QuickLook.Common\QuickLook.Common.csproj">
+            <Project>{85FDD6BA-871D-46C8-BD64-F6BB0CB5EA95}</Project>
+            <Name>QuickLook.Common</Name>
+            <Private>False</Private>
+        </ProjectReference>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x64\avcodec-lav-62.dll">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x64\avcodec-lav-62.dll</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x64\avfilter-lav-11.dll">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x64\avfilter-lav-11.dll</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x64\avformat-lav-62.dll">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x64\avformat-lav-62.dll</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x64\avutil-lav-60.dll">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x64\avutil-lav-60.dll</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x64\IntelQuickSyncDecoder.dll">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x64\IntelQuickSyncDecoder.dll</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x64\LAVAudio.ax">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x64\LAVAudio.ax</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x64\LAVFilters.Dependencies.manifest">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x64\LAVFilters.Dependencies.manifest</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x64\LAVSplitter.ax">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x64\LAVSplitter.ax</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x64\LAVVideo.ax">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x64\LAVVideo.ax</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x64\libbluray.dll">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x64\libbluray.dll</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x64\swresample-lav-6.dll">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x64\swresample-lav-6.dll</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x64\swscale-lav-9.dll">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x64\swscale-lav-9.dll</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x86\avcodec-lav-62.dll">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x86\avcodec-lav-62.dll</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x86\avfilter-lav-11.dll">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x86\avfilter-lav-11.dll</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x86\avformat-lav-62.dll">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x86\avformat-lav-62.dll</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x86\avutil-lav-60.dll">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x86\avutil-lav-60.dll</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x86\IntelQuickSyncDecoder.dll">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x86\IntelQuickSyncDecoder.dll</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x86\LAVAudio.ax">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x86\LAVAudio.ax</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x86\LAVFilters.Dependencies.manifest">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x86\LAVFilters.Dependencies.manifest</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x86\LAVSplitter.ax">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x86\LAVSplitter.ax</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x86\LAVVideo.ax">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x86\LAVVideo.ax</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x86\libbluray.dll">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x86\libbluray.dll</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x86\swresample-lav-6.dll">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x86\swresample-lav-6.dll</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)quicklook.lavfilters\0.81.0\build\LAVFilters-x86\swscale-lav-9.dll">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <Link>LAVFilters-x86\swscale-lav-9.dll</Link>
+        </Content>
+        <Content Include="LibVlc\**">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Content>
+        <Resource Include="Resources\empty.png" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="Translations.config">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Include="QuickLook.Plugin.Metadata.config">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
+
+</Project>
