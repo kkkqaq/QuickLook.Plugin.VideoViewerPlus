@@ -445,7 +445,8 @@ public partial class ViewerPanel
         // 旋转后的「逻辑画面」尺寸（已含 90° 宽高对调）
         var content = GetDisplayPixelSize();
         // 底栏约 36px，不要加得过大导致窗被算得过小
-        content = new Size(Math.Max(160, content.Width), Math.Max(160, content.Height) + 36);
+        // 视频底栏两行约 60px，窗口高度预留足一点
+        content = new Size(Math.Max(160, content.Width), Math.Max(160, content.Height) + 64);
 
         var max = GetDesktopDipSize();
         // 尽量占满可用桌面，优先「大」而不是缩成一条

@@ -133,16 +133,20 @@
             </Grid>
         </Grid>
 
+        <!-- 竖屏窄窗：工具与播放分行，避免进度条被挤没 -->
         <Grid x:Name="videoControlContainer"
-              Height="32"
+              MinHeight="32"
               HorizontalAlignment="Stretch"
               VerticalAlignment="Bottom">
             <Grid.Style>
                 <Style TargetType="Grid">
                     <Setter Property="Opacity" Value="1" />
+                    <Setter Property="Height" Value="32" />
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding HasVideo, ElementName=viewerPanel}" Value="True">
                             <Setter Property="Opacity" Value="0" />
+                            <!-- 视频：两行 28+32 -->
+                            <Setter Property="Height" Value="60" />
                         </DataTrigger>
                     </Style.Triggers>
                 </Style>
@@ -164,179 +168,171 @@
                     </DoubleAnimationUsingKeyFrames>
                 </Storyboard>
             </Grid.Resources>
-            <!--  Keep glassLayer:GlassLayer here for the dependency testing  -->
-            <!--  xmlns:glassLayer="clr-namespace:QuickLook.Controls.GlassLayer;assembly=QuickLook"  -->
-            <!--<glassLayer:GlassLayer ColorOverlayVisibility="{Binding ElementName=viewerPanel, Path=HasVideo, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                   GlassVisibility="{Binding ElementName=viewerPanel, Path=HasVideo, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                   OverlayColor="{DynamicResource CaptionBackground}">
-                <glassLayer:GlassLayer.Style>
-                    <Style TargetType="glassLayer:GlassLayer">
-                        <Setter Property="BlurredElement" Value="{Binding ElementName=mediaElement}" />
-                        <Style.Triggers>
-                            <DataTrigger Binding="{Binding ElementName=viewerPanel, Path=HasVideo}" Value="True">
-                                <Setter Property="BlurredElement" Value="{Binding ElementName=mediaElement}" />
-                            </DataTrigger>
-                        </Style.Triggers>
-                    </Style>
-                </glassLayer:GlassLayer.Style>
-            </glassLayer:GlassLayer>-->
-            <DockPanel Margin="8,0,8,0">
-                <Button x:Name="buttonPlayPause"
-                        DockPanel.Dock="Left"
-                        ToolTip="Play/Pause">
-                    <Button.Style>
-                        <Style BasedOn="{StaticResource ControlButtonStyle}" TargetType="Button">
-                            <Setter Property="Content" Value="&#xE769;" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsPlaying, ElementName=viewerPanel}" Value="False">
-                                    <Setter Property="Content" Value="&#xE768;" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-                <Button x:Name="buttonLoop"
-                        DockPanel.Dock="Left"
-                        ToolTip="Loop">
-                    <Button.Style>
-                        <Style BasedOn="{StaticResource ControlButtonStyle}" TargetType="Button">
-                            <Setter Property="Content" Value="&#xE8D8;" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding ShouldLoop, ElementName=viewerPanel}" Value="True">
-                                    <Setter Property="Content" Value="&#xE777;" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-                <Button x:Name="buttonHardwareAcceleration"
-                        DockPanel.Dock="Left"
-                        Style="{StaticResource HardwareAccelerationButtonStyle}"
-                        ToolTip="Hardware/Software Decoding"
-                        Visibility="{Binding HasVideo, ElementName=viewerPanel, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <TextBlock VerticalAlignment="Center">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
-                                <Setter Property="Text" Value="S/W" />
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding UseHardwareAcceleration, ElementName=viewerPanel}" Value="True">
-                                        <Setter Property="Text" Value="H/W" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                </Button>
-                <!-- 旋转 / 缩放 / 重置：仅视频显示。旋转用 UI Symbol 箭头，避免 MDL2 错码 -->
-                <Button x:Name="buttonRotateLeft"
-                        DockPanel.Dock="Left"
-                        Style="{StaticResource ControlButtonStyle}"
-                        ToolTip="Rotate Left 90°"
-                        Visibility="{Binding HasVideo, ElementName=viewerPanel, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <TextBlock FontFamily="Segoe UI Symbol"
-                               FontSize="16"
-                               Foreground="{DynamicResource CaptionButtonIconForeground}"
-                               Text="&#x21BA;"
-                               TextAlignment="Center" />
-                </Button>
-                <Button x:Name="buttonRotateRight"
-                        DockPanel.Dock="Left"
-                        Style="{StaticResource ControlButtonStyle}"
-                        ToolTip="Rotate Right 90°"
-                        Visibility="{Binding HasVideo, ElementName=viewerPanel, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <TextBlock FontFamily="Segoe UI Symbol"
-                               FontSize="16"
-                               Foreground="{DynamicResource CaptionButtonIconForeground}"
-                               Text="&#x21BB;"
-                               TextAlignment="Center" />
-                </Button>
-                <Button x:Name="buttonZoomOut"
-                        DockPanel.Dock="Left"
-                        Content="&#xE71F;"
-                        Style="{StaticResource ControlButtonStyle}"
-                        ToolTip="Zoom Out"
-                        Visibility="{Binding HasVideo, ElementName=viewerPanel, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                <TextBlock x:Name="textZoomPercent"
-                           Width="44"
-                           DockPanel.Dock="Left"
-                           VerticalAlignment="Center"
-                           FontSize="11"
-                           Foreground="{DynamicResource CaptionButtonIconForeground}"
-                           Text="{Binding ZoomPercentText, ElementName=viewerPanel}"
-                           TextAlignment="Center"
-                           ToolTip="Zoom (wheel, center)"
-                           Visibility="{Binding HasVideo, ElementName=viewerPanel, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                <Button x:Name="buttonZoomIn"
-                        DockPanel.Dock="Left"
-                        Content="&#xE8A3;"
-                        Style="{StaticResource ControlButtonStyle}"
-                        ToolTip="Zoom In"
-                        Visibility="{Binding HasVideo, ElementName=viewerPanel, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                <Button x:Name="buttonResetView"
-                        DockPanel.Dock="Left"
-                        Content="&#xE72C;"
-                        Style="{StaticResource ControlButtonStyle}"
-                        ToolTip="Reset Zoom / Pan / Rotation"
-                        Visibility="{Binding HasVideo, ElementName=viewerPanel, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                <Button x:Name="buttonFitWindow"
-                        DockPanel.Dock="Left"
-                        Content="&#xE9A6;"
-                        Style="{StaticResource ControlButtonStyle}"
-                        ToolTip="Fit Window (H)"
-                        Visibility="{Binding HasVideo, ElementName=viewerPanel, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                <Button x:Name="buttonHelp"
-                        DockPanel.Dock="Left"
-                        Style="{StaticResource ControlButtonStyle}"
-                        ToolTip="Shortcuts (? / F1)"
-                        Visibility="{Binding HasVideo, ElementName=viewerPanel, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <TextBlock FontSize="14"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource CaptionButtonIconForeground}"
-                               Text="?"
-                               TextAlignment="Center" />
-                </Button>
-                <Button x:Name="buttonMute"
-                        DockPanel.Dock="Right"
-                        ToolTip="Volume">
-                    <Button.Style>
-                        <Style BasedOn="{StaticResource ControlButtonStyle}" TargetType="Button">
-                            <Setter Property="Content" Value="{Binding ElementName=viewerPanel, Path=LinearVolume, Converter={StaticResource VolumeToIconConverter}}" />
-                        </Style>
-                    </Button.Style>
-                </Button>
-                <Button x:Name="buttonTime"
-                        Width="NaN"
-                        MinWidth="37"
-                        DockPanel.Dock="Right"
-                        Style="{StaticResource ControlButtonStyle}"
-                        Tag="Time"
-                        ToolTip="Time Elapsed/Remaining">
-                    <TextBlock VerticalAlignment="Center"
-                               FontFamily="{Binding ElementName=viewerPanel, Path=FontFamily}"
+            <StackPanel VerticalAlignment="Bottom">
+                <!-- 上行：仅视频增强控件（旋转/缩放/适配/帮助） -->
+                <DockPanel Height="28"
+                           Margin="4,0,4,0"
+                           LastChildFill="False"
+                           Visibility="{Binding HasVideo, ElementName=viewerPanel, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Button x:Name="buttonRotateLeft"
+                            DockPanel.Dock="Left"
+                            Width="28"
+                            Style="{StaticResource ControlButtonStyle}"
+                            ToolTip="Rotate Left 90°">
+                        <TextBlock FontFamily="Segoe UI Symbol"
+                                   FontSize="14"
+                                   Foreground="{DynamicResource CaptionButtonIconForeground}"
+                                   Text="&#x21BA;"
+                                   TextAlignment="Center" />
+                    </Button>
+                    <Button x:Name="buttonRotateRight"
+                            DockPanel.Dock="Left"
+                            Width="28"
+                            Style="{StaticResource ControlButtonStyle}"
+                            ToolTip="Rotate Right 90°">
+                        <TextBlock FontFamily="Segoe UI Symbol"
+                                   FontSize="14"
+                                   Foreground="{DynamicResource CaptionButtonIconForeground}"
+                                   Text="&#x21BB;"
+                                   TextAlignment="Center" />
+                    </Button>
+                    <Button x:Name="buttonZoomOut"
+                            DockPanel.Dock="Left"
+                            Width="28"
+                            Content="&#xE71F;"
+                            Style="{StaticResource ControlButtonStyle}"
+                            ToolTip="Zoom Out" />
+                    <TextBlock x:Name="textZoomPercent"
+                               Width="40"
+                               DockPanel.Dock="Left"
+                               VerticalAlignment="Center"
                                FontSize="11"
-                               Foreground="{DynamicResource CaptionButtonIconForeground}">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
+                               Foreground="{DynamicResource CaptionButtonIconForeground}"
+                               Text="{Binding ZoomPercentText, ElementName=viewerPanel}"
+                               TextAlignment="Center"
+                               ToolTip="Zoom (wheel, center)" />
+                    <Button x:Name="buttonZoomIn"
+                            DockPanel.Dock="Left"
+                            Width="28"
+                            Content="&#xE8A3;"
+                            Style="{StaticResource ControlButtonStyle}"
+                            ToolTip="Zoom In" />
+                    <Button x:Name="buttonResetView"
+                            DockPanel.Dock="Left"
+                            Width="28"
+                            Content="&#xE72C;"
+                            Style="{StaticResource ControlButtonStyle}"
+                            ToolTip="Reset Zoom / Pan / Rotation" />
+                    <Button x:Name="buttonFitWindow"
+                            DockPanel.Dock="Left"
+                            Width="28"
+                            Content="&#xE9A6;"
+                            Style="{StaticResource ControlButtonStyle}"
+                            ToolTip="Fit Window (H)" />
+                    <Button x:Name="buttonHelp"
+                            DockPanel.Dock="Right"
+                            Width="28"
+                            Style="{StaticResource ControlButtonStyle}"
+                            ToolTip="Shortcuts (? / F1)">
+                        <TextBlock FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource CaptionButtonIconForeground}"
+                                   Text="?"
+                                   TextAlignment="Center" />
+                    </Button>
+                </DockPanel>
+                <!-- 下行：播放 + 进度（始终占满剩余宽度，竖屏也不被挤） -->
+                <DockPanel Height="32" Margin="8,0,8,0">
+                    <Button x:Name="buttonPlayPause"
+                            DockPanel.Dock="Left"
+                            ToolTip="Play/Pause">
+                        <Button.Style>
+                            <Style BasedOn="{StaticResource ControlButtonStyle}" TargetType="Button">
+                                <Setter Property="Content" Value="&#xE769;" />
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ElementName=buttonTime, Path=Tag}" Value="Time">
-                                        <Setter Property="Text" Value="{Binding ElementName=mediaElement, Path=MediaPosition, Converter={StaticResource TimeTickToShortStringConverter}}" />
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding ElementName=buttonTime, Path=Tag}" Value="Length">
-                                        <Setter Property="Text" Value="{Binding ElementName=mediaElement, Path=MediaDuration, Converter={StaticResource TimeTickToShortStringConverter}}" />
+                                    <DataTrigger Binding="{Binding IsPlaying, ElementName=viewerPanel}" Value="False">
+                                        <Setter Property="Content" Value="&#xE768;" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                </Button>
-                <Slider x:Name="sliderProgress"
-                        Delay="1"
-                        LargeChange="1"
-                        Maximum="{Binding ElementName=mediaElement, Path=MediaDuration}"
-                        SmallChange="1"
-                        Style="{StaticResource PositionSliderStyle}"
-                        Value="{Binding MediaPosition, ElementName=mediaElement}" />
-            </DockPanel>
+                        </Button.Style>
+                    </Button>
+                    <Button x:Name="buttonLoop"
+                            DockPanel.Dock="Left"
+                            ToolTip="Loop">
+                        <Button.Style>
+                            <Style BasedOn="{StaticResource ControlButtonStyle}" TargetType="Button">
+                                <Setter Property="Content" Value="&#xE8D8;" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ShouldLoop, ElementName=viewerPanel}" Value="True">
+                                        <Setter Property="Content" Value="&#xE777;" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button x:Name="buttonHardwareAcceleration"
+                            DockPanel.Dock="Left"
+                            Style="{StaticResource HardwareAccelerationButtonStyle}"
+                            ToolTip="Hardware/Software Decoding"
+                            Visibility="{Binding HasVideo, ElementName=viewerPanel, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <TextBlock VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="S/W" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding UseHardwareAcceleration, ElementName=viewerPanel}" Value="True">
+                                            <Setter Property="Text" Value="H/W" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Button>
+                    <Button x:Name="buttonMute"
+                            DockPanel.Dock="Right"
+                            ToolTip="Volume">
+                        <Button.Style>
+                            <Style BasedOn="{StaticResource ControlButtonStyle}" TargetType="Button">
+                                <Setter Property="Content" Value="{Binding ElementName=viewerPanel, Path=LinearVolume, Converter={StaticResource VolumeToIconConverter}}" />
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button x:Name="buttonTime"
+                            Width="NaN"
+                            MinWidth="37"
+                            DockPanel.Dock="Right"
+                            Style="{StaticResource ControlButtonStyle}"
+                            Tag="Time"
+                            ToolTip="Time Elapsed/Remaining">
+                        <TextBlock VerticalAlignment="Center"
+                                   FontFamily="{Binding ElementName=viewerPanel, Path=FontFamily}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource CaptionButtonIconForeground}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ElementName=buttonTime, Path=Tag}" Value="Time">
+                                            <Setter Property="Text" Value="{Binding ElementName=mediaElement, Path=MediaPosition, Converter={StaticResource TimeTickToShortStringConverter}}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ElementName=buttonTime, Path=Tag}" Value="Length">
+                                            <Setter Property="Text" Value="{Binding ElementName=mediaElement, Path=MediaDuration, Converter={StaticResource TimeTickToShortStringConverter}}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Button>
+                    <Slider x:Name="sliderProgress"
+                            MinWidth="48"
+                            Delay="1"
+                            LargeChange="1"
+                            Maximum="{Binding ElementName=mediaElement, Path=MediaDuration}"
+                            SmallChange="1"
+                            Style="{StaticResource PositionSliderStyle}"
+                            Value="{Binding MediaPosition, ElementName=mediaElement}" />
+                </DockPanel>
+            </StackPanel>
         </Grid>
         <Grid x:Name="volumeSliderLayer"
               Background="Transparent"
